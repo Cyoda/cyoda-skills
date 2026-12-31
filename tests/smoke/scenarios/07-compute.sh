@@ -3,7 +3,7 @@
 # criterion has-address and the processor create-shipment for compute's
 # examples/cascade. A rejected manual transition carries the criterion's
 # reason in its 400; an accepted one cascades into the linked shipment.
-# Skipped (not failed) when Go is missing, or older than 1.26.7 without
+# Skipped (not failed) when Go is missing, or older than 1.27.4 without
 # GOTOOLCHAIN=auto to fetch a newer toolchain.
 
 _C7_PID=""
@@ -35,16 +35,16 @@ _c7_go() {
   fi
 }
 
-# _c7_go_ok: 0 if `go` can build a module that needs go >= 1.26.7.
+# _c7_go_ok: 0 if `go` can build a module that needs go >= 1.27.4.
 _c7_go_ok() {
   command -v go >/dev/null 2>&1 || { _C7_SKIP="go not found on PATH"; return 1; }
   local v tc
   v="$(_c7_go env GOVERSION 2>/dev/null)"; v="${v#go}"
   tc="$(_c7_go env GOTOOLCHAIN 2>/dev/null)"
   # sort -V puts the lower version first; equal versions are fine.
-  if [ "$(printf '%s\n%s\n' "$v" 1.26.7 | sort -V | head -n1)" = 1.26.7 ]; then return 0; fi
+  if [ "$(printf '%s\n%s\n' "$v" 1.27.4 | sort -V | head -n1)" = 1.27.4 ]; then return 0; fi
   case "$tc" in auto | *+auto) return 0 ;; esac
-  _C7_SKIP="go $v < 1.26.7 and GOTOOLCHAIN=$tc (set GOTOOLCHAIN=auto or install go >= 1.26.7)"
+  _C7_SKIP="go $v < 1.27.4 and GOTOOLCHAIN=$tc (set GOTOOLCHAIN=auto or install go >= 1.27.4)"
   return 1
 }
 

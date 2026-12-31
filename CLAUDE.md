@@ -62,6 +62,6 @@ python3 "$SC/eval-viewer/generate_review.py" "$W" --skill-name "cyoda:<skill>" \
 
 ## Smoke tests
 
-- `tests/smoke/run.sh [--only NN] [--allow-version]` — lint, script tests, then scenarios against a throwaway in-memory cyoda-go (needs v0.8.4)
+- `tests/smoke/run.sh [--only NN] [--allow-version]` — lint, script tests, then scenarios against a throwaway in-memory cyoda-go (needs the release in `tests/smoke/cyoda-go.version`)
 - `tests/smoke/lint.sh` — stale-string lint over `cyoda/` (exit 1 on any hit; needs `shellcheck`)
 - `tests/smoke/test-harness.sh` — tests for the harness itself
