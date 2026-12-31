@@ -160,6 +160,25 @@ SH
   unlisten "$p"
 }
 
+# Many matching lines: the check must not depend on who closes a pipe first.
+test_pick_recorded_ours_docker_long_list() {
+  local d n dd
+  d="$(mkproj dockermany)"; n="$(bash "$S/cyoda-ports.sh" name "$d")"; dd="$T/data/$n"
+  mkdir -p "$T/shim-many" "$dd"
+  jq -n --arg n "$n" --arg dd "$dd" '[range(3000) | {Id:"c\(.)", Name:"/\($n)-cyoda-\(.)",
+    Config:{Image:"ghcr.io/cyoda/cyoda:0.9.0", Labels:{"com.docker.compose.project":$n,"com.docker.compose.project.working_dir":$dd}},
+    NetworkSettings:{Ports:{"8080/tcp":[{HostIp:"127.0.0.1",HostPort:"31400"}]}}}]' >"$T/shim-many/inspect.json"
+  cat >"$T/shim-many/docker" <<SH
+#!/usr/bin/env bash
+case "\$1" in ps) echo c0 ;; inspect) cat "$T/shim-many/inspect.json" ;; esac
+SH
+  chmod +x "$T/shim-many/docker"
+  listen 31400
+  config "$(jq -n --arg k "$d" --arg dd "$dd" --arg n "$n" '{projects:{($k):{endpoint:"http://localhost:31400",run:"docker",instance:$n,dataDir:$dd,ports:{http:31400,grpc:32410,admin:32411}}}}')"
+  assert_eq "$(PATH="$T/shim-many:$PATH" pick "$d")" "HTTP=31400 GRPC=32410 ADMIN=32411 STATE=ours" "docker container found in a long list"
+  unlisten "$LPID"
+}
+
 test_pick_none_free() {
   local d rc entries="{" k; d="$(mkproj full)"
   for k in $(seq 0 19); do
@@ -219,5 +238,6 @@ test_pick_recorded_ours_beats_profile
 test_pick_recorded_ours_binary
 test_pick_stale_pid_not_ours
 test_pick_recorded_ours_docker
+test_pick_recorded_ours_docker_long_list
 test_pick_none_free
 report

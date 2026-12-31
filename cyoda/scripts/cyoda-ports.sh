@@ -83,7 +83,7 @@ rec_port() {
 
 # Does this project's own instance run on HTTP port $1?
 is_ours() {
-  local http="$1" run dd inst pid
+  local http="$1" run dd inst pid found
   run="$(entry run)"; dd="$(entry dataDir)"; inst="$(entry instance)"
   [ -n "$dd" ] || return 1
   case "$run" in
@@ -95,9 +95,11 @@ is_ours() {
       ;;
     docker)
       command -v docker >/dev/null 2>&1 || return 1
-      bash "$HERE/cyoda-docker-instances.sh" 2>/dev/null \
-        | grep -F -e "COMPOSE_PROJECT=$inst WORKDIR=$dd ENDPOINT=" \
-        | grep -qE "ENDPOINT=http://[^ ]*:$http IMAGE="
+      # No pipe into `grep -q`: it stops reading at the first match, and pipefail
+      # then reports the writer's broken pipe instead of the match.
+      found="$(bash "$HERE/cyoda-docker-instances.sh" 2>/dev/null)" || return 1
+      found="$(grep -F -e "COMPOSE_PROJECT=$inst WORKDIR=$dd ENDPOINT=" <<<"$found")" || return 1
+      grep -qE "ENDPOINT=http://[^ ]*:$http IMAGE=" <<<"$found"
       ;;
     *) return 1 ;;
   esac

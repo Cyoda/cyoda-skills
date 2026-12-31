@@ -48,6 +48,12 @@ The plugin keeps its connections in `~/.config/cyoda/cyoda-plugin-config.json`: 
 
 The plugin's MAJOR.MINOR follows the cyoda-go release line it targets: plugin 0.8.x is written for cyoda-go 0.8.x, and its patch number counts the plugin's own revisions. `/cyoda:setup` warns when the instance (or, without one, the local `cyoda`) runs a different line.
 
+## Release notes — 0.9.1
+
+- Still targets cyoda-go 0.9.0; the last number counts the plugin's own revisions (see Versioning).
+- `setup`: a project's own Docker instance is always recognised as its own. In rare cases it was taken for a stranger, and the project was offered other ports.
+- Run `/plugin marketplace update cyoda` to pick up this release.
+
 ## Release notes — 0.9.0
 
 - Targets cyoda-go 0.9.0. Its breaking changes are in the [cyoda-go 0.9.0 release notes](https://github.com/Cyoda/cyoda-go/releases/tag/v0.9.0); the skills follow them.
